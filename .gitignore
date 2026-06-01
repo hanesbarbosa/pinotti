@@ -1,0 +1,19 @@
+# macOS
+.DS_Store
+**/.DS_Store
+
+# J2ME build artifacts
+code/build/
+code/dist/*.jar
+code/dist/nbrun41823/
+code/nbproject/private/
+
+# Godot 4 — generated, not source
+game/.godot/imported/
+game/.godot/editor/
+
+# Editor
+.idea/
+.vscode/
+*.swp
+*.swo
