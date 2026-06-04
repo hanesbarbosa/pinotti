@@ -1,0 +1,49 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/menus/game_over.gd" id="1"]
+
+[node name="GameOver" type="Control"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1")
+
+[node name="Background" type="ColorRect" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.08, 0.08, 0.12, 1)
+
+[node name="LabelGameOver" type="Label" parent="."]
+offset_left = 14.0
+offset_top = 40.0
+offset_right = 114.0
+offset_bottom = 58.0
+text = "GAME OVER"
+horizontal_alignment = 1
+
+[node name="LabelScore" type="Label" parent="."]
+offset_left = 14.0
+offset_top = 65.0
+offset_right = 114.0
+offset_bottom = 80.0
+text = "SCORE: 0"
+horizontal_alignment = 1
+
+[node name="LabelBest" type="Label" parent="."]
+offset_left = 14.0
+offset_top = 85.0
+offset_right = 114.0
+offset_bottom = 100.0
+text = "BEST: 0"
+horizontal_alignment = 1
+
+[node name="Buttons" type="VBoxContainer" parent="."]
+offset_left = 20.0
+offset_top = 110.0
+offset_right = 108.0
+offset_bottom = 155.0
+
+[node name="BtnRetry" type="Button" parent="Buttons"]
+text = "PLAY AGAIN"
+
+[node name="BtnMenu" type="Button" parent="Buttons"]
+text = "MAIN MENU"
