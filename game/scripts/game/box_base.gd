@@ -2,24 +2,26 @@ extends Area2D
 
 # ---------------------------------------------------------------------------
 # Shared box behaviour — mirrors Caixa.java
-# Fall speed 4 px/tick. Random X each cycle. Wait → Fall → Break loop.
+#   caixa.png: 130×50 → 5 hframes × 2 vframes = 10 frames
+#   Row 0 frames: 0=mosquito  1=heart  2=fire  3=piranha  4=cloud
+#   Row 1 frames: 5=mine  6=break1  7=break2  8=break3  9=break4
 # ---------------------------------------------------------------------------
 const STEP_Y:    int = 4
 const ABYSS_Y:   int = GameManager.CANVAS_H
+const SEQ_BREAK: Array[int] = [6, 7, 8, 9]  # sequenciaQuebrar (break frames)
 
 enum BoxState { WAITING, FALLING, BREAKING }
 
-var _state:        BoxState = BoxState.WAITING
-var _timer:        int = 0
-var _break_frames: int = 0     # ticks to show break animation
+var _state:    BoxState = BoxState.WAITING
+var _timer:    int = 0
+var _break_idx: int = 0
 
-@export var initial_delay: int = 5   # ticks before first fall (override per type)
-@export var break_duration: int = 5  # ticks to display break anim
+@export var initial_delay:   int = 5
+@export var break_duration:  int = SEQ_BREAK.size()
+@export var frame_principal: int = 0   # which row-0 frame represents this box type
+@export var required_phase:  int = 1
 
-# Subclasses set this to control phase visibility
-@export var required_phase: int = 1
-
-signal box_hit(box: Area2D)   # game.gd listens to trigger effect
+signal box_hit(box: Area2D)
 
 # ---------------------------------------------------------------------------
 func _ready() -> void:
@@ -31,24 +33,19 @@ func activate() -> void:
 	visible = true
 	_state  = BoxState.WAITING
 	_timer  = initial_delay
+	$Sprite2D.frame = frame_principal
 	_reposition()
 
 
 func tick(frogs: Array) -> void:
 	if not visible:
 		return
-
 	match _state:
-		BoxState.WAITING:
-			_tick_wait()
-		BoxState.FALLING:
-			_tick_fall(frogs)
-		BoxState.BREAKING:
-			_tick_break()
+		BoxState.WAITING:  _tick_wait()
+		BoxState.FALLING:  _tick_fall(frogs)
+		BoxState.BREAKING: _tick_break()
 
 
-# ---------------------------------------------------------------------------
-# State ticks
 # ---------------------------------------------------------------------------
 func _tick_wait() -> void:
 	if _timer > 0:
@@ -66,27 +63,27 @@ func _tick_fall(frogs: Array) -> void:
 		return
 
 	for frog in frogs:
-		if frog.is_dying():
-			continue
-		if overlaps_area(frog):
+		if not (frog as Area2D).is_dying() and overlaps_area(frog):
 			box_hit.emit(self)
 			_start_break()
 			return
 
 
 func _tick_break() -> void:
-	if _break_frames > 0:
-		_break_frames -= 1
+	if _break_idx < SEQ_BREAK.size():
+		$Sprite2D.frame = SEQ_BREAK[_break_idx]
+		_break_idx += 1
 	else:
 		visible = false
-		_state  = BoxState.WAITING
-		_timer  = initial_delay
+		_state   = BoxState.WAITING
+		_timer   = initial_delay
+		$Sprite2D.frame = frame_principal
 
 
 func _start_break() -> void:
-	_state        = BoxState.BREAKING
-	_break_frames = break_duration
-	$Visual.color = Color(1, 1, 1, 0.5)   # flash white
+	_state     = BoxState.BREAKING
+	_break_idx = 0
+	$Sprite2D.frame = frame_principal   # flash principal frame first
 
 
 # ---------------------------------------------------------------------------
@@ -95,10 +92,4 @@ func _reposition() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
 	var area: float = rng.randf() * (GameManager.CANVAS_W - w)
-	position = Vector2(w * 0.5 + area, -($CollisionShape2D.shape.size.y))
-	$Visual.color = _box_color()
-
-
-# Subclasses override to return their tint
-func _box_color() -> Color:
-	return Color(1, 1, 0)
+	position = Vector2(w * 0.5 + area, -13.0)   # cenario.getY() - box_height

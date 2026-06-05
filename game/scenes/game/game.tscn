@@ -1,18 +1,30 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=30 format=3]
 
-[ext_resource type="Script" path="res://scripts/game/game.gd" id="1"]
-[ext_resource type="Script" path="res://scripts/game/pinotti.gd" id="2"]
-[ext_resource type="Script" path="res://scripts/game/box_mosquito.gd" id="3"]
-[ext_resource type="Script" path="res://scripts/game/box_life.gd" id="4"]
-[ext_resource type="Script" path="res://scripts/game/box_fire.gd" id="5"]
-[ext_resource type="Script" path="res://scripts/game/box_piranha.gd" id="6"]
-[ext_resource type="Script" path="res://scripts/game/box_cloud.gd" id="7"]
-[ext_resource type="Script" path="res://scripts/game/hazard_fire.gd" id="8"]
-[ext_resource type="Script" path="res://scripts/game/hazard_piranha.gd" id="9"]
-[ext_resource type="Script" path="res://scripts/game/hazard_cloud.gd" id="10"]
-[ext_resource type="Script" path="res://scripts/game/hazard_lightning.gd" id="11"]
-[ext_resource type="Script" path="res://scripts/game/hud.gd" id="12"]
+; ── Scripts ───────────────────────────────────────────────────────────────
+[ext_resource type="Script" path="res://scripts/game/game.gd" id="s_game"]
+[ext_resource type="Script" path="res://scripts/game/pinotti.gd" id="s_pinotti"]
+[ext_resource type="Script" path="res://scripts/game/box_mosquito.gd" id="s_bmosquito"]
+[ext_resource type="Script" path="res://scripts/game/box_life.gd" id="s_blife"]
+[ext_resource type="Script" path="res://scripts/game/box_fire.gd" id="s_bfire"]
+[ext_resource type="Script" path="res://scripts/game/box_piranha.gd" id="s_bpiranha"]
+[ext_resource type="Script" path="res://scripts/game/box_cloud.gd" id="s_bcloud"]
+[ext_resource type="Script" path="res://scripts/game/hazard_fire.gd" id="s_hfire"]
+[ext_resource type="Script" path="res://scripts/game/hazard_piranha.gd" id="s_hpiranha"]
+[ext_resource type="Script" path="res://scripts/game/hazard_cloud.gd" id="s_hcloud"]
+[ext_resource type="Script" path="res://scripts/game/hazard_lightning.gd" id="s_hlightning"]
+[ext_resource type="Script" path="res://scripts/game/hud.gd" id="s_hud"]
 
+; ── Textures ──────────────────────────────────────────────────────────────
+[ext_resource type="Texture2D" path="res://assets/sprites/cenario.png" id="t_cenario"]
+[ext_resource type="Texture2D" path="res://assets/sprites/sapo.png" id="t_sapo"]
+[ext_resource type="Texture2D" path="res://assets/sprites/caixa.png" id="t_caixa"]
+[ext_resource type="Texture2D" path="res://assets/sprites/fogo.png" id="t_fogo"]
+[ext_resource type="Texture2D" path="res://assets/sprites/piranha.png" id="t_piranha"]
+[ext_resource type="Texture2D" path="res://assets/sprites/nuvem.png" id="t_nuvem"]
+[ext_resource type="Texture2D" path="res://assets/sprites/raio.png" id="t_raio"]
+[ext_resource type="Texture2D" path="res://assets/sprites/vida.png" id="t_vida"]
+
+; ── Collision shapes ──────────────────────────────────────────────────────
 [sub_resource type="RectangleShape2D" id="shape_pinotti"]
 size = Vector2(20.0, 24.0)
 
@@ -33,207 +45,203 @@ size = Vector2(8.0, 50.0)
 
 ; ── Root ──────────────────────────────────────────────────────────────────
 [node name="Game" type="Node2D"]
-script = ExtResource("1")
+script = ExtResource("s_game")
 
 ; ── Background ────────────────────────────────────────────────────────────
-[node name="Background" type="ColorRect" parent="."]
-offset_right = 128.0
-offset_bottom = 160.0
-color = Color(0.13, 0.18, 0.25, 1)
-
-[node name="Ground" type="ColorRect" parent="."]
-offset_top = 142.0
-offset_right = 128.0
-offset_bottom = 160.0
-color = Color(0.28, 0.55, 0.27, 1)
+; cenario.png is 176×208, centered at (88,104) fills the canvas exactly.
+[node name="Background" type="Sprite2D" parent="."]
+position = Vector2(88.0, 104.0)
+texture = ExtResource("t_cenario")
+centered = true
 
 ; ── Pinotti ───────────────────────────────────────────────────────────────
+; Spawn at master position: (CANVAS_W/2 + frame_w) = (88+39) = 127, Y=142
+; sapo.png: 351×30 → hframes=9, vframes=1
 [node name="Pinotti" type="Area2D" parent="."]
-position = Vector2(68.0, 142.0)
-script = ExtResource("2")
+position = Vector2(127.0, 142.0)
+script = ExtResource("s_pinotti")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Pinotti"]
 shape = SubResource("shape_pinotti")
 
-[node name="Visual" type="ColorRect" parent="Pinotti"]
-offset_left = -10.0
-offset_top = -12.0
-offset_right = 10.0
-offset_bottom = 12.0
-color = Color(0.18, 0.80, 0.44, 1)
+[node name="Sprite2D" type="Sprite2D" parent="Pinotti"]
+texture = ExtResource("t_sapo")
+hframes = 9
+vframes = 1
+frame = 0
+centered = true
 
 ; ── Boxes ─────────────────────────────────────────────────────────────────
+; caixa.png: 130×50 → hframes=5, vframes=2
+; All boxes share the same texture; frame_principal set by each script.
 [node name="Boxes" type="Node2D" parent="."]
 
 [node name="BoxMosquito" type="Area2D" parent="Boxes"]
-script = ExtResource("3")
-
+script = ExtResource("s_bmosquito")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Boxes/BoxMosquito"]
 shape = SubResource("shape_box")
-
-[node name="Visual" type="ColorRect" parent="Boxes/BoxMosquito"]
-offset_left = -11.0
-offset_top = -10.0
-offset_right = 11.0
-offset_bottom = 10.0
-color = Color(0.2, 0.9, 0.2, 1)
+[node name="Sprite2D" type="Sprite2D" parent="Boxes/BoxMosquito"]
+texture = ExtResource("t_caixa")
+hframes = 5
+vframes = 2
+frame = 0
+centered = true
 
 [node name="BoxLife" type="Area2D" parent="Boxes"]
-script = ExtResource("4")
-
+script = ExtResource("s_blife")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Boxes/BoxLife"]
 shape = SubResource("shape_box")
-
-[node name="Visual" type="ColorRect" parent="Boxes/BoxLife"]
-offset_left = -11.0
-offset_top = -10.0
-offset_right = 11.0
-offset_bottom = 10.0
-color = Color(1.0, 0.5, 0.7, 1)
+[node name="Sprite2D" type="Sprite2D" parent="Boxes/BoxLife"]
+texture = ExtResource("t_caixa")
+hframes = 5
+vframes = 2
+frame = 1
+centered = true
 
 [node name="BoxFire" type="Area2D" parent="Boxes"]
-script = ExtResource("5")
-
+script = ExtResource("s_bfire")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Boxes/BoxFire"]
 shape = SubResource("shape_box")
-
-[node name="Visual" type="ColorRect" parent="Boxes/BoxFire"]
-offset_left = -11.0
-offset_top = -10.0
-offset_right = 11.0
-offset_bottom = 10.0
-color = Color(1.0, 0.4, 0.0, 1)
+[node name="Sprite2D" type="Sprite2D" parent="Boxes/BoxFire"]
+texture = ExtResource("t_caixa")
+hframes = 5
+vframes = 2
+frame = 2
+centered = true
 
 [node name="BoxPiranha" type="Area2D" parent="Boxes"]
-script = ExtResource("6")
-
+script = ExtResource("s_bpiranha")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Boxes/BoxPiranha"]
 shape = SubResource("shape_box")
-
-[node name="Visual" type="ColorRect" parent="Boxes/BoxPiranha"]
-offset_left = -11.0
-offset_top = -10.0
-offset_right = 11.0
-offset_bottom = 10.0
-color = Color(0.2, 0.5, 1.0, 1)
+[node name="Sprite2D" type="Sprite2D" parent="Boxes/BoxPiranha"]
+texture = ExtResource("t_caixa")
+hframes = 5
+vframes = 2
+frame = 3
+centered = true
 
 [node name="BoxCloud" type="Area2D" parent="Boxes"]
-script = ExtResource("7")
-
+script = ExtResource("s_bcloud")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Boxes/BoxCloud"]
 shape = SubResource("shape_box")
-
-[node name="Visual" type="ColorRect" parent="Boxes/BoxCloud"]
-offset_left = -11.0
-offset_top = -10.0
-offset_right = 11.0
-offset_bottom = 10.0
-color = Color(0.7, 0.7, 0.8, 1)
+[node name="Sprite2D" type="Sprite2D" parent="Boxes/BoxCloud"]
+texture = ExtResource("t_caixa")
+hframes = 5
+vframes = 2
+frame = 4
+centered = true
 
 ; ── Hazards ───────────────────────────────────────────────────────────────
 [node name="Hazards" type="Node2D" parent="."]
 
+; fogo.png: 120×36 → hframes=5, vframes=1
 [node name="HazardFire" type="Area2D" parent="Hazards"]
 visible = false
-script = ExtResource("8")
-
+script = ExtResource("s_hfire")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Hazards/HazardFire"]
 shape = SubResource("shape_fire")
+[node name="Sprite2D" type="Sprite2D" parent="Hazards/HazardFire"]
+texture = ExtResource("t_fogo")
+hframes = 5
+vframes = 1
+frame = 0
+centered = true
 
-[node name="Visual" type="ColorRect" parent="Hazards/HazardFire"]
-offset_left = -10.0
-offset_top = -15.0
-offset_right = 10.0
-offset_bottom = 15.0
-color = Color(1.0, 0.3, 0.0, 1)
-
+; piranha.png: 72×35 → hframes=3, vframes=1
 [node name="HazardPiranha" type="Area2D" parent="Hazards"]
 visible = false
-script = ExtResource("9")
-
+script = ExtResource("s_hpiranha")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Hazards/HazardPiranha"]
 shape = SubResource("shape_piranha")
+[node name="Sprite2D" type="Sprite2D" parent="Hazards/HazardPiranha"]
+texture = ExtResource("t_piranha")
+hframes = 3
+vframes = 1
+frame = 0
+centered = true
 
-[node name="Visual" type="ColorRect" parent="Hazards/HazardPiranha"]
-offset_left = -10.0
-offset_top = -14.0
-offset_right = 10.0
-offset_bottom = 14.0
-color = Color(0.1, 0.3, 0.9, 1)
-
+; nuvem.png: 114×27 → hframes=3, vframes=1
 [node name="HazardCloud" type="Area2D" parent="Hazards"]
 visible = false
-script = ExtResource("10")
-
+script = ExtResource("s_hcloud")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Hazards/HazardCloud"]
 shape = SubResource("shape_cloud")
+[node name="Sprite2D" type="Sprite2D" parent="Hazards/HazardCloud"]
+texture = ExtResource("t_nuvem")
+hframes = 3
+vframes = 1
+frame = 0
+centered = true
 
-[node name="Visual" type="ColorRect" parent="Hazards/HazardCloud"]
-offset_left = -16.0
-offset_top = -11.0
-offset_right = 16.0
-offset_bottom = 11.0
-color = Color(0.6, 0.6, 0.7, 1)
-
+; raio.png: 93×82 → hframes=3, vframes=1
+; Raio reference pixel is offset (20,-8) from center in original — offset here
 [node name="HazardLightning" type="Area2D" parent="Hazards"]
 visible = false
-script = ExtResource("11")
-
+script = ExtResource("s_hlightning")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Hazards/HazardLightning"]
 shape = SubResource("shape_lightning")
-
-[node name="Visual" type="ColorRect" parent="Hazards/HazardLightning"]
-offset_left = -4.0
-offset_top = -25.0
-offset_right = 4.0
-offset_bottom = 25.0
-color = Color(1.0, 1.0, 0.2, 1)
+[node name="Sprite2D" type="Sprite2D" parent="Hazards/HazardLightning"]
+position = Vector2(0.0, 41.0)
+texture = ExtResource("t_raio")
+hframes = 3
+vframes = 1
+frame = 0
+centered = true
 
 ; ── Pause Overlay ─────────────────────────────────────────────────────────
 [node name="PauseOverlay" type="ColorRect" parent="."]
 visible = false
-offset_right = 128.0
-offset_bottom = 160.0
+offset_right = 176.0
+offset_bottom = 208.0
 color = Color(0.0, 0.0, 0.0, 0.6)
-
 [node name="PauseLabel" type="Label" parent="PauseOverlay"]
-offset_left = 32.0
-offset_top = 72.0
-offset_right = 96.0
-offset_bottom = 90.0
+offset_left = 38.0
+offset_top = 96.0
+offset_right = 138.0
+offset_bottom = 112.0
 text = "PAUSED"
 horizontal_alignment = 1
 
-; ── HUD ───────────────────────────────────────────────────────────────────
+; ── HUD (CanvasLayer, layer 10) ───────────────────────────────────────────
 [node name="HUD" type="CanvasLayer" parent="."]
 layer = 10
-script = ExtResource("12")
+script = ExtResource("s_hud")
 
 [node name="Score" type="Label" parent="HUD"]
-offset_left = 70.0
+offset_left = 100.0
 offset_top = 4.0
-offset_right = 124.0
-offset_bottom = 16.0
+offset_right = 172.0
+offset_bottom = 14.0
 text = "0"
 horizontal_alignment = 2
 
+; Hearts: vida.png frames 0=full, 1=empty  (15×15 per frame)
 [node name="Hearts" type="HBoxContainer" parent="HUD"]
 offset_left = 4.0
 offset_top = 4.0
-offset_right = 52.0
-offset_bottom = 16.0
+offset_right = 55.0
+offset_bottom = 19.0
 
-[node name="Heart1" type="ColorRect" parent="HUD/Hearts"]
-custom_minimum_size = Vector2(10.0, 10.0)
-color = Color(1.0, 0.2, 0.3, 1)
+[node name="Heart1" type="Sprite2D" parent="HUD/Hearts"]
+texture = ExtResource("t_vida")
+hframes = 2
+vframes = 1
+frame = 0
+centered = false
 
-[node name="Heart2" type="ColorRect" parent="HUD/Hearts"]
-custom_minimum_size = Vector2(10.0, 10.0)
-color = Color(1.0, 0.2, 0.3, 1)
+[node name="Heart2" type="Sprite2D" parent="HUD/Hearts"]
+texture = ExtResource("t_vida")
+hframes = 2
+vframes = 1
+frame = 0
+centered = false
 
-[node name="Heart3" type="ColorRect" parent="HUD/Hearts"]
-custom_minimum_size = Vector2(10.0, 10.0)
-color = Color(1.0, 0.2, 0.3, 1)
+[node name="Heart3" type="Sprite2D" parent="HUD/Hearts"]
+texture = ExtResource("t_vida")
+hframes = 2
+vframes = 1
+frame = 0
+centered = false
 
 [node name="ScorePopup" type="Label" parent="HUD"]
 visible = false

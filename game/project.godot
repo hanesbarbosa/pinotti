@@ -17,8 +17,8 @@ SettingsManager="*res://scripts/services/settings_manager.gd"
 
 [display]
 
-window/size/viewport_width=512
-window/size/viewport_height=640
+window/size/viewport_width=528
+window/size/viewport_height=624
 window/size/resizable=true
 window/stretch/mode="canvas_items"
 window/stretch/aspect="keep"

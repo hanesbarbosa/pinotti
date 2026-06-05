@@ -1,26 +1,27 @@
 extends Area2D
 
-# ---------------------------------------------------------------------------
-# Peixe.java — piranha that jumps up from below screen
-# Gravity curve: [50, 30, 10, 5, 3, 2, 1]  (total ascent ≈ 101 px)
-# Collision is checked every tick throughout the full arc.
-# ---------------------------------------------------------------------------
+# piranha.png: 72×35 → 3 hframes × 1 vframe
+# sequenciaPular = {0,1,2,1}
 const JUMP_STEPS: Array[int] = [50, 30, 10, 5, 3, 2, 1]
+const SEQ_JUMP:   Array[int] = [0, 1, 2, 1]
 
-var _active:    bool = false
-var _ascending: bool = false
+var _active:     bool = false
+var _ascending:  bool = false
 var _descending: bool = false
-var _jump_idx:  int  = 0
+var _jump_idx:   int  = 0
+var _anim_idx:   int  = 0
 
 signal piranha_done()
 
 func activate(spawn_x: float) -> void:
-	position   = Vector2(spawn_x, GameManager.CANVAS_H + 30)
-	_ascending = true
+	position    = Vector2(spawn_x, GameManager.CANVAS_H + 30)
+	_ascending  = true
 	_descending = false
-	_jump_idx  = 0
-	_active    = true
-	visible    = true
+	_jump_idx   = 0
+	_anim_idx   = 0
+	_active     = true
+	visible     = true
+	$Sprite2D.frame = SEQ_JUMP[0]
 
 
 func tick(frogs: Array) -> void:
@@ -28,10 +29,12 @@ func tick(frogs: Array) -> void:
 		return
 
 	_move()
+	_anim_idx = (_anim_idx + 1) % SEQ_JUMP.size()
+	$Sprite2D.frame = SEQ_JUMP[_anim_idx]
 
 	for frog in frogs:
-		if not frog.is_dying() and overlaps_area(frog):
-			frog.cause_damage()
+		if not (frog as Area2D).is_dying() and overlaps_area(frog):
+			(frog as Area2D).cause_damage()
 
 
 func _move() -> void:
@@ -48,6 +51,6 @@ func _move() -> void:
 			position.y += JUMP_STEPS[_jump_idx]
 		else:
 			_active    = false
-			_ascending = true   # reset for next activation
+			_ascending = true
 			visible    = false
 			piranha_done.emit()

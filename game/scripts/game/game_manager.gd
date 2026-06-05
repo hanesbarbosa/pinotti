@@ -3,11 +3,11 @@ extends Node
 # ---------------------------------------------------------------------------
 # Constants — all tunable values live in one place
 # ---------------------------------------------------------------------------
-const CANVAS_W:      int = 128
-const CANVAS_H:      int = 160
-const GROUND_Y:      int = 142  # alturaPonte from Cenario.java
+const CANVAS_W:      int = 176   # confirmed from cenario.png dimensions
+const CANVAS_H:      int = 208
+const GROUND_Y:      int = 142   # alturaPonte from Cenario.java
 const LIMIT_LEFT:    int = 0
-const LIMIT_RIGHT:   int = 128
+const LIMIT_RIGHT:   int = 176
 
 const PHASE_THRESHOLDS: Array[int] = [0, 500, 1500, 3500]
 const MAX_LIVES:     int = 3
