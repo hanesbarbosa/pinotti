@@ -1,4 +1,4 @@
-[gd_scene load_steps=30 format=3]
+[gd_scene uid="uid://41yamv52t8q0" load_steps=30 format=3]
 
 ; ── Scripts ───────────────────────────────────────────────────────────────
 [ext_resource type="Script" path="res://scripts/game/game.gd" id="s_game"]
