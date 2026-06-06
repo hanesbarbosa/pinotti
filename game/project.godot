@@ -28,8 +28,6 @@ SettingsManager="*res://scripts/services/settings_manager.gd"
 
 window/size/viewport_width=176
 window/size/viewport_height=208
-window/size/window_width_override=528
-window/size/window_height_override=624
 window/stretch/mode="canvas_items"
 window/stretch/aspect="keep"
 

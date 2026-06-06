@@ -3,6 +3,7 @@ extends Node
 # ---------------------------------------------------------------------------
 # Constants — all tunable values live in one place
 # ---------------------------------------------------------------------------
+const DISPLAY_SCALE: int = 3     # 176×208 × 3 = 528×624 window
 const CANVAS_W:      int = 176   # confirmed from cenario.png dimensions
 const CANVAS_H:      int = 208
 const GROUND_Y:      int = 142   # alturaPonte from Cenario.java
@@ -36,6 +37,19 @@ signal phase_unlocked(new_phase: int)
 signal game_over_triggered()
 signal damage_taken()
 signal life_added()
+
+# ---------------------------------------------------------------------------
+# Lifecycle
+# ---------------------------------------------------------------------------
+func _ready() -> void:
+	# Size the window to CANVAS × DISPLAY_SCALE and center it on screen.
+	# The viewport stays at 176×208; canvas_items stretch fills the window.
+	var win: Window = get_window()
+	var target := Vector2i(CANVAS_W * DISPLAY_SCALE, CANVAS_H * DISPLAY_SCALE)
+	win.size = target
+	var screen := DisplayServer.screen_get_size()
+	win.position = (screen - target) / 2
+
 
 # ---------------------------------------------------------------------------
 # Public API
