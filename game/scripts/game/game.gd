@@ -54,6 +54,7 @@ func _ready() -> void:
 	# Wire GameManager events
 	GameManager.game_over_triggered.connect(_on_game_over)
 	GameManager.phase_unlocked.connect(_on_phase_unlocked)
+	GameManager.damage_taken.connect(_on_damage_taken)
 
 	# Spawn Pinotti in the middle-right (MASTER position from Sapo.java)
 	pinotti.spawn(GameManager.CANVAS_W * 0.5 + 20.0)
@@ -153,8 +154,17 @@ func _toggle_pause() -> void:
 
 
 # ---------------------------------------------------------------------------
-# Game over → switch to game over screen
+# Damage taken — show "be carefull" when one life remaining (PlacarVidas.java)
+# ---------------------------------------------------------------------------
+func _on_damage_taken() -> void:
+	if GameManager.lives == 1:
+		hud.show_message("be carefull", 2)   # FINITO
+
+
+# ---------------------------------------------------------------------------
+# Game over → show banner then switch scene
 # ---------------------------------------------------------------------------
 func _on_game_over() -> void:
-	await get_tree().create_timer(1.0).timeout
+	hud.show_message("game over!", 3)   # INFINITO
+	await get_tree().create_timer(1.5).timeout
 	get_tree().change_scene_to_file("res://scenes/menus/game_over.tscn")
