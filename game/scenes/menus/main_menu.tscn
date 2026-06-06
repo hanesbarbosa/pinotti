@@ -1,45 +1,84 @@
-[gd_scene uid="uid://tbobwlyz8qzs" load_steps=3 format=3]
+[gd_scene uid="uid://tbobwlyz8qzs" load_steps=5 format=3]
 
-[ext_resource type="Script" path="res://scripts/menus/main_menu.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/sprites/cenario.png" id="2"]
+; ── Scripts / Textures ────────────────────────────────────────────────────
+[ext_resource type="Script"   path="res://scripts/menus/main_menu.gd"         id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/cenarioSplash.png"  id="2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tituloSplash.png"   id="3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/frasesMenu.png"     id="4"]
 
-; Canvas is 176x208 logical, scaled 3x to 528x624 display.
+; ── Root ─────────────────────────────────────────────────────────────────
+; Canvas is 176×208 logical, scaled 3× to 528×624 display.
 [node name="MainMenu" type="Control"]
 anchor_right = 1.0
 anchor_bottom = 1.0
 script = ExtResource("1")
 
-; cenarioSplash.png is 176x208 — fills the canvas exactly.
+; ── Background — cenarioSplash.png fills the canvas (176×208) ────────────
 [node name="Background" type="Sprite2D" parent="."]
 position = Vector2(88.0, 104.0)
 texture = ExtResource("2")
 centered = true
 
-; Buttons stacked at bottom of canvas, full-width minus 12px margins each side.
-; Styling (StyleBoxFlat + font color) applied by main_menu.gd at runtime.
-[node name="Buttons" type="VBoxContainer" parent="."]
-offset_left = 12.0
-offset_top = 152.0
-offset_right = 164.0
-offset_bottom = 204.0
-theme_override_constants/separation = 3
+; ── Title — tituloSplash.png (126×92), ref-pixel at center, at (88, 78) ──
+; Original: titulo.defineReferencePixel(63,46); titulo.setRefPixelPosition(88, 78)
+; Top-left of sprite = (88-63, 78-46) = (25, 32)
+[node name="Title" type="Sprite2D" parent="."]
+position = Vector2(88.0, 78.0)
+texture = ExtResource("3")
+centered = true
 
-[node name="BtnPlay" type="Button" parent="Buttons"]
-layout_mode = 2
-custom_minimum_size = Vector2(0, 12)
-text = "PLAY"
+; ── Menu — TiledLayer equivalent: 1 col × 6 rows of 99×16 tiles ──────────
+; Original position: posX = (176-99)/2 = 38,  posY = titulo.getY()+82 = 32+82 = 114
+; All item sprites use centered=false so position = top-left of the tile.
+[node name="Menu" type="Node2D" parent="."]
+position = Vector2(38.0, 114.0)
 
-[node name="BtnLeaderboard" type="Button" parent="Buttons"]
-layout_mode = 2
-custom_minimum_size = Vector2(0, 12)
-text = "LEADERBOARD"
+; Row 0 — MOLDURA_SUPERIOR (tile 1 → col=0, row=0 → Rect2(0,0,99,16))
+[node name="BorderTop" type="Sprite2D" parent="Menu"]
+position = Vector2(0.0, 0.0)
+texture = ExtResource("4")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 99, 16)
 
-[node name="BtnHowToPlay" type="Button" parent="Buttons"]
-layout_mode = 2
-custom_minimum_size = Vector2(0, 12)
-text = "HOW TO PLAY"
+; Row 1 — PLAY  (tile 11=OUT col=0 row=5 → Rect2(0,80,99,16))
+;               (tile 12=OVER col=1 row=5 → Rect2(99,80,99,16))
+; Starts selected, so shows OVER.
+[node name="Item0" type="Sprite2D" parent="Menu"]
+position = Vector2(0.0, 16.0)
+texture = ExtResource("4")
+centered = false
+region_enabled = true
+region_rect = Rect2(99, 80, 99, 16)
 
-[node name="BtnSettings" type="Button" parent="Buttons"]
-layout_mode = 2
-custom_minimum_size = Vector2(0, 12)
-text = "SETTINGS"
+; Row 2 — INSTRUCTIONS  (tile 9=OUT → Rect2(0,64,99,16))
+[node name="Item1" type="Sprite2D" parent="Menu"]
+position = Vector2(0.0, 32.0)
+texture = ExtResource("4")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 64, 99, 16)
+
+; Row 3 — SCORES  (tile 15=OUT → Rect2(0,112,99,16))
+[node name="Item2" type="Sprite2D" parent="Menu"]
+position = Vector2(0.0, 48.0)
+texture = ExtResource("4")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 112, 99, 16)
+
+; Row 4 — QUIT  (tile 13=OUT → Rect2(0,96,99,16))
+[node name="Item3" type="Sprite2D" parent="Menu"]
+position = Vector2(0.0, 64.0)
+texture = ExtResource("4")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 96, 99, 16)
+
+; Row 5 — MOLDURA_INFERIOR (tile 2 → col=1, row=0 → Rect2(99,0,99,16))
+[node name="BorderBottom" type="Sprite2D" parent="Menu"]
+position = Vector2(0.0, 80.0)
+texture = ExtResource("4")
+centered = false
+region_enabled = true
+region_rect = Rect2(99, 0, 99, 16)
