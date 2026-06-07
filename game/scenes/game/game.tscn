@@ -1,4 +1,4 @@
-[gd_scene uid="uid://41yamv52t8q0" load_steps=30 format=3]
+[gd_scene uid="uid://41yamv52t8q0" load_steps=31 format=3]
 
 ; ── Scripts ───────────────────────────────────────────────────────────────
 [ext_resource type="Script" path="res://scripts/game/game.gd" id="s_game"]
@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://scripts/game/box_fire.gd" id="s_bfire"]
 [ext_resource type="Script" path="res://scripts/game/box_piranha.gd" id="s_bpiranha"]
 [ext_resource type="Script" path="res://scripts/game/box_cloud.gd" id="s_bcloud"]
+[ext_resource type="Script" path="res://scripts/game/box_mine.gd" id="s_bmine"]
 [ext_resource type="Script" path="res://scripts/game/hazard_fire.gd" id="s_hfire"]
 [ext_resource type="Script" path="res://scripts/game/hazard_piranha.gd" id="s_hpiranha"]
 [ext_resource type="Script" path="res://scripts/game/hazard_cloud.gd" id="s_hcloud"]
@@ -131,6 +132,18 @@ vframes = 2
 frame = 4
 centered = true
 
+; CAIXA_MINA — frame 5 (Row 1, Col 0 of 5×2 grid). Mine powerup.
+[node name="BoxMine" type="Area2D" parent="Boxes"]
+script = ExtResource("s_bmine")
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Boxes/BoxMine"]
+shape = SubResource("shape_box")
+[node name="Sprite2D" type="Sprite2D" parent="Boxes/BoxMine"]
+texture = ExtResource("t_caixa")
+hframes = 5
+vframes = 2
+frame = 5
+centered = true
+
 ; ── Hazards ───────────────────────────────────────────────────────────────
 [node name="Hazards" type="Node2D" parent="."]
 
@@ -216,11 +229,12 @@ text = "0"
 horizontal_alignment = 2
 
 ; Hearts: vida.png frames 0=full, 1=empty  (15×15 per frame)
+; PlacarVidas(DIREITA): posX=176-(3*15+5)=126, posY=20. Width=3*15=45, height=15.
 [node name="Hearts" type="HBoxContainer" parent="HUD"]
-offset_left = 4.0
-offset_top = 4.0
-offset_right = 55.0
-offset_bottom = 19.0
+offset_left = 126.0
+offset_top = 20.0
+offset_right = 171.0
+offset_bottom = 35.0
 
 [node name="Heart1" type="Sprite2D" parent="HUD/Hearts"]
 texture = ExtResource("t_vida")

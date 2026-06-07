@@ -16,6 +16,7 @@ extends Node2D
 @onready var box_fire:     Area2D = $Boxes/BoxFire
 @onready var box_piranha:  Area2D = $Boxes/BoxPiranha
 @onready var box_cloud:    Area2D = $Boxes/BoxCloud
+@onready var box_mine:     Area2D = $Boxes/BoxMine
 
 # Hazards
 @onready var hazard_fire:      Area2D = $Hazards/HazardFire
@@ -33,7 +34,7 @@ func _ready() -> void:
 	GameManager.reset()
 
 	_frogs = [pinotti]
-	_all_boxes   = [box_mosquito, box_life, box_fire, box_piranha, box_cloud]
+	_all_boxes   = [box_mosquito, box_life, box_fire, box_piranha, box_cloud, box_mine]
 	_all_hazards = [hazard_fire, hazard_piranha, hazard_cloud, hazard_lightning]
 
 	# Wire box hit signals
@@ -42,6 +43,7 @@ func _ready() -> void:
 	box_fire.box_hit.connect(_on_fire_hit)
 	box_piranha.box_hit.connect(_on_piranha_hit)
 	box_cloud.box_hit.connect(_on_cloud_hit)
+	box_mine.box_hit.connect(_on_mine_hit)
 
 	# Wire hazard done signals (reactivate their parent box)
 	hazard_fire.fire_done.connect(box_fire.activate)
@@ -123,6 +125,15 @@ func _on_piranha_hit(box: Area2D) -> void:
 func _on_cloud_hit(box: Area2D) -> void:
 	hazard_cloud.activate(box.position, pinotti)
 	# box_cloud reactivated by hazard_cloud.cloud_done signal
+
+
+func _on_mine_hit(_box: Area2D) -> void:
+	# Original: Sapo.adicionarMina() — multiplayer-only mechanic.
+	# In single-player, catching a mine box scores points like a mosquito.
+	var pts: int = int(_box.position.y) + 100
+	GameManager.add_score(pts)
+	hud.show_popup(pts, _box.position)
+	box_mine.activate()
 
 
 # ---------------------------------------------------------------------------

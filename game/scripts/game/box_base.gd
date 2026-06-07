@@ -81,9 +81,12 @@ func _tick_break() -> void:
 
 
 func _start_break() -> void:
+	# Original: colidir() sets sequenciaQuebrar then atualizarEstado() calls quebrar()
+	# in the SAME tick, which calls nextFrame() → advances from blank(tile 0) to frame 6.
+	# Net result: frame 6 appears immediately on the break tick, no pre-flash.
 	_state     = BoxState.BREAKING
 	_break_idx = 0
-	$Sprite2D.frame = frame_principal   # flash principal frame first
+	_tick_break()   # run first step immediately to match original same-tick advance
 
 
 # ---------------------------------------------------------------------------

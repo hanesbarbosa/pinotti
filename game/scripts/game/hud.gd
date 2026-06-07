@@ -74,9 +74,13 @@ func _on_score_changed(new_score: int) -> void:
 
 
 func _on_lives_changed(new_lives: int) -> void:
-	for i in _heart_nodes.size():
+	# Original atribuirVidas() fills from RIGHT (cell getColumns()-1 first).
+	# Result: the k rightmost cells are full; leftmost (n-k) are empty.
+	# i >= (n - new_lives) ↔ rightmost new_lives cells are FULL.
+	var n := _heart_nodes.size()
+	for i in n:
 		(_heart_nodes[i] as Sprite2D).frame = \
-			FRAME_HEART_FULL if i < new_lives else FRAME_HEART_EMPTY
+			FRAME_HEART_FULL if i >= (n - new_lives) else FRAME_HEART_EMPTY
 
 
 # ---------------------------------------------------------------------------
