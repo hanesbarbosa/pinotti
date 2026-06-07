@@ -65,6 +65,7 @@ func _ready() -> void:
 	_activate_boxes_for_phase(1)
 
 
+
 func _physics_process(_delta: float) -> void:
 	if _paused or not GameManager.is_playing():
 		return
