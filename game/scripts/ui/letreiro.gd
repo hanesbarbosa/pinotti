@@ -4,17 +4,17 @@ extends Node2D
 # FINITO (2):   auto-hides after tempoAparicao = 20 ticks.
 # INFINITO (3): stays visible until desativar() is called.
 #
-# Text is centred in the canvas width at logical y = 70
+# Text is centred in the canvas at logical y = 70
 # (cenario.getY() + 70 from the original).
 
 const FINITO:         int = 2
 const INFINITO:       int = 3
-const MAX_CHARS:      int = 25             # letreiro had 25 columns
-const TEMPO_APARICAO: int = 20             # ticks before FINITO hides
-const CANVAS_W:       int = GameManager.CANVAS_W
-const TILE_W:         int = 7              # from pixel_label
+const MAX_CHARS:      int = 25
+const TEMPO_APARICAO: int = 20
+const CANVAS_W:       int = 176   # hardcoded — autoload cannot be a const expression
+const TILE_W:         int = 7     # pixel_label tile width
 
-var _label: Node2D = null
+var _label: Node2D    = null
 var _exposicao: int   = FINITO
 var _conta_tempo: int = 0
 
@@ -25,7 +25,7 @@ func _ready() -> void:
 	visible = false
 
 # ---------------------------------------------------------------------------
-# ativar() — matches Letreiro.java ativar(String, int)
+# ativar() — matches Letreiro.java ativar(String texto, int tempo)
 func ativar(texto: String, exposicao: int) -> void:
 	_exposicao = exposicao
 
@@ -33,9 +33,9 @@ func ativar(texto: String, exposicao: int) -> void:
 	if t.length() > MAX_CHARS:
 		t = t.substr(0, MAX_CHARS)
 
-	(_label as Node2D).call("set_text", t)
+	_label.call("set_text", t)
 
-	# Centering logic from Letreiro.java posicionar()
+	# Centering — Letreiro.java posicionar() PAR/IMPAR logic
 	var text_w := t.length() * TILE_W
 	var pos_x: float
 	if t.length() % 2 == 0:   # PAR: shift right by half a tile
@@ -52,7 +52,7 @@ func desativar() -> void:
 	visible = false
 
 # ---------------------------------------------------------------------------
-# tick() — call once per game step from game.gd (or hud.gd tick()).
+# tick() — call once per physics step from hud.gd tick().
 func tick() -> void:
 	if not visible:
 		return
