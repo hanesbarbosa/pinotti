@@ -24,6 +24,7 @@ centered = true
 ; Top-left of sprite = (88-63, 78-46) = (25, 32)
 [node name="Title" type="Sprite2D" parent="."]
 position = Vector2(88.0, 78.0)
+z_index = 1
 texture = ExtResource("3")
 centered = true
 
