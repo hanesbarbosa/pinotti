@@ -45,25 +45,25 @@ func _ready() -> void:
 	box_cloud.box_hit.connect(_on_cloud_hit)
 	box_mine.box_hit.connect(_on_mine_hit)
 
-	# Wire hazard done signals (reactivate their parent box)
-	hazard_fire.fire_done.connect(box_fire.activate)
-	hazard_piranha.piranha_done.connect(box_piranha.activate)
-	hazard_cloud.cloud_done.connect(box_cloud.activate)
-
 	# Wire pinotti death → GameManager
 	pinotti.life_subtracted.connect(GameManager.take_damage)
 
 	# Wire GameManager events
 	GameManager.game_over_triggered.connect(_on_game_over)
-	GameManager.phase_unlocked.connect(_on_phase_unlocked)
 	GameManager.damage_taken.connect(_on_damage_taken)
 
 	# Spawn Pinotti in the middle-right (MASTER position from Sapo.java)
 	pinotti.spawn(GameManager.CANVAS_W * 0.5 + 20.0)
 
-	# Activate only phase-1 boxes to start
-	_activate_boxes_for_phase(1)
-
+	# Activate all MONO-mode boxes immediately — mirrors Cerebro.ativarObjetos():
+	#   caixaNuvem.ativar(); caixaPeixe.ativar(); caixaFogo.ativar();
+	#   caixaMosquito.ativar(); caixaCoracao.ativar();
+	# BoxMine is multiplayer-only — not activated in single-player.
+	box_cloud.activate()
+	box_piranha.activate()
+	box_fire.activate()
+	box_mosquito.activate()
+	box_life.activate()
 
 
 func _physics_process(_delta: float) -> void:
@@ -78,10 +78,9 @@ func _physics_process(_delta: float) -> void:
 	# 2. Tick player
 	pinotti.tick(left, right, jump)
 
-	# 3. Tick boxes (only those visible for current phase)
+	# 3. Tick all boxes — each self-manages its own state machine (Caixa.atualizarEstado)
 	for box in _all_boxes:
-		if box.visible or box._state != box.BoxState.WAITING:
-			box.tick(_frogs)
+		box.tick(_frogs)
 
 	# 4. Tick hazards
 	hazard_fire.tick(_frogs)
@@ -105,27 +104,27 @@ func _on_mosquito_hit(box: Area2D) -> void:
 	var pts: int = int(box.position.y) + 100
 	GameManager.add_score(pts)
 	hud.show_popup(pts, box.position)
-	box.activate()   # requeue immediately
+	# Box self-reactivates after its break animation finishes (Caixa.quebrar)
 
 
 func _on_life_hit(_box: Area2D) -> void:
 	GameManager.add_life()
-	box_life.activate()
+	# Box self-reactivates after its break animation finishes (Caixa.quebrar)
 
 
 func _on_fire_hit(box: Area2D) -> void:
 	hazard_fire.activate(box.position)
-	# box_fire reactivated by hazard_fire.fire_done signal
+	# Box self-reactivates after its break animation finishes (Caixa.quebrar)
 
 
 func _on_piranha_hit(box: Area2D) -> void:
 	hazard_piranha.activate(box.position.x)
-	# box_piranha reactivated by hazard_piranha.piranha_done signal
+	# Box self-reactivates after its break animation finishes (Caixa.quebrar)
 
 
 func _on_cloud_hit(box: Area2D) -> void:
 	hazard_cloud.activate(box.position, pinotti)
-	# box_cloud reactivated by hazard_cloud.cloud_done signal
+	# Box self-reactivates after its break animation finishes (Caixa.quebrar)
 
 
 func _on_mine_hit(_box: Area2D) -> void:
@@ -134,26 +133,7 @@ func _on_mine_hit(_box: Area2D) -> void:
 	var pts: int = int(_box.position.y) + 100
 	GameManager.add_score(pts)
 	hud.show_popup(pts, _box.position)
-	box_mine.activate()
-
-
-# ---------------------------------------------------------------------------
-# Phase unlock — enable the new box type
-# ---------------------------------------------------------------------------
-func _on_phase_unlocked(new_phase: int) -> void:
-	_activate_boxes_for_phase(new_phase)
-
-
-func _activate_boxes_for_phase(p: int) -> void:
-	var boxes_by_phase := {
-		1: [box_mosquito, box_life],
-		2: [box_fire],
-		3: [box_piranha],
-		4: [box_cloud],
-	}
-	if boxes_by_phase.has(p):
-		for box in boxes_by_phase[p]:
-			box.activate()
+	# Box self-reactivates after its break animation finishes (Caixa.quebrar)
 
 
 # ---------------------------------------------------------------------------
@@ -166,10 +146,11 @@ func _toggle_pause() -> void:
 
 
 # ---------------------------------------------------------------------------
-# Damage taken — show "be carefull" when one life remaining (PlacarVidas.java)
+# Damage taken — mirror PlacarVidas.subtrairVida(): warn when lives just
+# reached 0 (was 1 before the hit), matching the Java "numeroVidas==1" check.
 # ---------------------------------------------------------------------------
 func _on_damage_taken() -> void:
-	if GameManager.lives == 1:
+	if GameManager.lives == 0:
 		hud.show_message("be carefull", 2)   # FINITO
 
 

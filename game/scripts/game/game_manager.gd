@@ -77,12 +77,15 @@ func take_damage() -> void:
 	if state != GameState.PLAYING:
 		return
 	combo_hits = 0
-	lives -= 1
-	lives_changed.emit(lives)
-	damage_taken.emit()
+	# Mirror PlacarVidas.subtrairVida(): if already at 0, this is the fatal hit.
+	# If lives > 0, subtract one (game continues; caller shows warning at 0).
 	if lives <= 0:
 		state = GameState.GAME_OVER
 		game_over_triggered.emit()
+		return
+	lives -= 1
+	lives_changed.emit(lives)
+	damage_taken.emit()
 
 
 func add_life() -> void:

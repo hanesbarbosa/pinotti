@@ -1,0 +1,17 @@
+[gd_scene load_steps=1 format=3]
+
+[node name="TestRoot" type="Control"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="BG" type="ColorRect" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(1, 0, 0, 1)
+
+[node name="Btn" type="Button" parent="."]
+offset_left = 20.0
+offset_top = 80.0
+offset_right = 156.0
+offset_bottom = 100.0
+text = "TEST BUTTON"

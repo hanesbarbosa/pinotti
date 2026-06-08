@@ -11,6 +11,8 @@ code/nbproject/private/
 # Godot 4 — generated, not source
 game/.godot/imported/
 game/.godot/editor/
+game/.godot/scene_groups_cache.cfg
+game/.godot/shader_cache/
 
 # Editor
 .idea/
